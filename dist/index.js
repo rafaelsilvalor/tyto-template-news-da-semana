@@ -19721,7 +19721,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-core@0.60.0/node_modules/@rafaelsilvalor/tyto-core/dist/chunk-W34XOUY2.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-core@0.62.0/node_modules/@rafaelsilvalor/tyto-core/dist/chunk-CSHH4RXZ.js
 var SVG_MARKUP_WAY_OUT = "only flat shapes painted by presentation attributes are inlined: draw it as a contour (a vector of kind 'path'), place it as a PNG, or re-export it from Illustrator with Styling set to Presentation Attributes";
 var diagnosticCodes = {
   // Three syntax codes and not one, because fatality is a property of the code and one
@@ -20918,6 +20918,14 @@ var diagnosticCodes = {
     fatal: false,
     fatality: "A warning never replaces a value (ADR 0013)."
   },
+  W_TEMPLATE_MARK_UNKNOWN: {
+    severity: "warning",
+    summary: "A colour mark names a colour neither the template nor the brief's `colors` defines.",
+    template: "Artwork '{artwork}' in format '{format}': mark '{family}:{name}' names a colour neither template '{template}' nor the brief's colors defines; the text keeps the colour around it.",
+    spec: "docs/adr/0233-a-brief-may-name-its-own-colours.md",
+    fatal: false,
+    fatality: "The text is still drawn, in the style around it, as an unmapped mark always was (ADR 0013)."
+  },
   W_EXTERNAL_ART_MISSING: {
     severity: "warning",
     summary: "A slot whose art is painted outside Tyto has no file yet, and an outlined box stands in for it (ADR 0220).",
@@ -20935,6 +20943,14 @@ var diagnosticCodes = {
     spec: "docs/adr/0153-a-template-declares-its-configurable-values-in-its-manifest.md",
     fatal: false,
     fatality: "A warning never replaces a value (ADR 0013)."
+  },
+  W_BRIEF_COLOR_INVALID: {
+    severity: "warning",
+    summary: "An entry of a brief's `colors` is not a colour name and a hex colour.",
+    template: "Colour '{name}' in the brief's colors {problem}; it is ignored.",
+    spec: "docs/adr/0233-a-brief-may-name-its-own-colours.md",
+    fatal: false,
+    fatality: "A refused entry costs that entry alone; a warning never replaces a value (ADR 0013)."
   },
   W_TEMPLATE_VALUE_INVALID: {
     severity: "warning",
@@ -22033,6 +22049,10 @@ function linearReading(math) {
     }
   }).join("");
 }
+function isStandaloneOperator(word) {
+  return OPERATOR_WORD.test(word);
+}
+var OPERATOR_WORD = /^[\p{Sm}\u00b7\u2013-]+$/u;
 var unitInterval = external_exports.number().min(0).max(1);
 var finite = external_exports.number().finite();
 var nonNegative = external_exports.number().finite().nonnegative();
@@ -22318,7 +22338,7 @@ function colorValue(context, name, fallback) {
   return typeof value === "string" ? value : fallback;
 }
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-core@0.60.0/node_modules/@rafaelsilvalor/tyto-core/dist/template.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-core@0.62.0/node_modules/@rafaelsilvalor/tyto-core/dist/template.js
 function base(options) {
   return {
     transform: { ...identityTransform, ...options.transform },
@@ -22420,7 +22440,7 @@ function frame(options) {
   };
 }
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.4/node_modules/@rafaelsilvalor/tyto-house-style/dist/chunk-3KKHXN6D.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.8/node_modules/@rafaelsilvalor/tyto-house-style/dist/chunk-3KKHXN6D.js
 var PAPER = "#fbfbfb";
 var INK = "#000000";
 var ZEBRA = "#f2f2f4";
@@ -22457,7 +22477,7 @@ var BODY = {
 };
 var OPTICAL_DROP = 0.15;
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-template-kit@0.27.1/node_modules/@rafaelsilvalor/tyto-template-kit/dist/index.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-template-kit@0.31.0/node_modules/@rafaelsilvalor/tyto-template-kit/dist/index.js
 function parameterValues(schema, given = {}) {
   const values = {};
   for (const [name, declared] of Object.entries(schema)) {
@@ -22504,6 +22524,1092 @@ function sized(draft) {
 function at(x, y, item) {
   return shifted(item.draft, x, y);
 }
+var NO_BREAK_SPACE = "\xA0";
+var NUMBER = String.raw`\d[\d.,]*`;
+var UNITS = [
+  "s",
+  "ms",
+  "min",
+  "h",
+  "m",
+  "km",
+  "cm",
+  "mm",
+  "kg",
+  "g",
+  "mg",
+  "N",
+  "kN",
+  "J",
+  "kJ",
+  "W",
+  "kW",
+  "kWh",
+  "V",
+  "mV",
+  "A",
+  "mA",
+  "Hz",
+  "kHz",
+  "MHz",
+  "Pa",
+  "kPa",
+  "MPa",
+  "K",
+  "\xB0C",
+  "L",
+  "mL",
+  "rad",
+  "mol",
+  "\u03A9"
+];
+var KEEP_TOGETHER_RULES = [
+  { name: "currency sign + amount", before: String.raw`(?:R\$|US\$|€)`, after: String.raw`\d` },
+  {
+    name: "amount + scale word",
+    before: NUMBER,
+    after: String.raw`(?:mil|milhão|milhões|bi|bilhão|bilhões)(?!\p{L})`
+  },
+  { name: "number + percent", before: NUMBER, after: "%" },
+  {
+    name: "number + unit",
+    before: String.raw`[\d⁰¹²³⁴⁵⁶⁷⁸⁹]`,
+    after: String.raw`(?:${UNITS.join("|")})(?!\p{L})`
+  }
+];
+function keepTogetherText(text4, rules = KEEP_TOGETHER_RULES) {
+  return rules.reduce(
+    (glued, rule2) => glued.replace(
+      new RegExp(`(?<=${rule2.before})( +)(?=${rule2.after})`, "gu"),
+      (spaces) => NO_BREAK_SPACE.repeat(spaces.length)
+    ),
+    text4
+  );
+}
+function keepTogether(value, rules = KEEP_TOGETHER_RULES) {
+  const glued = keepTogetherText(flatten(value), rules);
+  let offset = 0;
+  const rewrite = (inlines) => inlines.map((inline) => {
+    switch (inline.kind) {
+      case "text": {
+        const start = offset;
+        offset += inline.value.length;
+        return { ...inline, value: glued.slice(start, offset) };
+      }
+      case "break":
+        offset += 1;
+        return inline;
+      default:
+        return { ...inline, children: rewrite(inline.children) };
+    }
+  });
+  return rewrite(value);
+}
+function flatten(value) {
+  return value.map((inline) => {
+    switch (inline.kind) {
+      case "text":
+        return inline.value;
+      case "break":
+        return "\n";
+      default:
+        return flatten(inline.children);
+    }
+  }).join("");
+}
+var ENUMERATION_CAP = 12;
+function balance(request) {
+  const count = request.pieces.length;
+  if (count === 0) return void 0;
+  const widths = rangeWidths(request);
+  if (widths === void 0) return void 0;
+  return largestFitting(request, widths, true) ?? largestFitting(request, widths, false) ?? settingAt(request, widths, request.sizes.floor, false);
+}
+function largestFitting(request, widths, clean) {
+  const { floor, ceiling, step } = request.sizes;
+  let low = Math.ceil(floor / step);
+  let high = Math.floor(ceiling / step);
+  let best;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const setting = settingAt(request, widths, middle * step, clean);
+    if (setting.overflow === 0) {
+      best = setting;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  return best;
+}
+function rangeWidths(request) {
+  const cache = /* @__PURE__ */ new Map();
+  const count = request.pieces.length;
+  const read = (from, to) => {
+    const key = from * (count + 1) + to;
+    const known = cache.get(key);
+    if (known !== void 0) return known;
+    const measured = request.widthOf(from, to);
+    if (measured !== void 0) cache.set(key, measured);
+    return measured;
+  };
+  if (read(0, count) === void 0) return void 0;
+  return (from, to) => read(from, to) ?? Number.POSITIVE_INFINITY;
+}
+function settingAt(request, widths, size, clean) {
+  const count = request.pieces.length;
+  if (count > ENUMERATION_CAP) {
+    const starts = greedyStarts(request, widths, size);
+    const awkward = clean && scoreOf(request, widths, starts).functionWordEndings > 0;
+    const overflow = awkward ? Number.POSITIVE_INFINITY : overflowOf(request, widths, size, starts);
+    return { size, starts, overflow };
+  }
+  let best;
+  const gaps = count - 1;
+  for (let mask = 0; mask < 1 << gaps; mask += 1) {
+    const starts = startsOf(mask, gaps);
+    if (!respectsForced(starts, request.forced)) continue;
+    const overflow = overflowOf(request, widths, size, starts);
+    const score = scoreOf(request, widths, starts);
+    if (clean && score.functionWordEndings > 0) continue;
+    if (best === void 0 || better(overflow, score, best.overflow, best.score)) {
+      best = { starts, overflow, score };
+    }
+  }
+  if (best === void 0) return { size, starts: [0], overflow: Number.POSITIVE_INFINITY };
+  return { size, starts: best.starts, overflow: best.overflow };
+}
+function startsOf(mask, gaps) {
+  const starts = [0];
+  for (let gap = 0; gap < gaps; gap += 1) {
+    if ((mask & 1 << gap) !== 0) starts.push(gap + 1);
+  }
+  return starts;
+}
+function respectsForced(starts, forced) {
+  for (const index of forced) if (!starts.includes(index)) return false;
+  return true;
+}
+function greedyStarts(request, widths, size) {
+  const scale = size / request.reference;
+  const starts = [0];
+  let start = 0;
+  for (let index = 1; index < request.pieces.length; index += 1) {
+    const tooWide = widths(start, index + 1) * scale + SLACK > request.box.w;
+    if (request.forced.has(index) || tooWide) {
+      starts.push(index);
+      start = index;
+    }
+  }
+  return starts;
+}
+var SLACK = 1;
+function overflowOf(request, widths, size, starts) {
+  const scale = size / request.reference;
+  const widest = Math.max(...lineWidths(request, widths, starts)) * scale + SLACK;
+  const height = starts.length * request.lineHeight * size;
+  return Math.max(0, widest - request.box.w, height - request.box.h);
+}
+function lineWidths(request, widths, starts) {
+  return starts.map((start, line) => widths(start, starts[line + 1] ?? request.pieces.length));
+}
+function scoreOf(request, widths, starts) {
+  const endings = starts.slice(1).filter((start) => !request.forced.has(start)).filter(
+    (start) => endsOnFunctionWord(request.pieces[start - 1], request.functionWords, request.locale)
+  ).length;
+  return {
+    functionWordEndings: endings,
+    lines: starts.length,
+    widest: Math.max(...lineWidths(request, widths, starts))
+  };
+}
+function better(overflow, score, bestOverflow, bestScore) {
+  if (overflow !== bestOverflow) return overflow < bestOverflow;
+  if (score.functionWordEndings !== bestScore.functionWordEndings) {
+    return score.functionWordEndings < bestScore.functionWordEndings;
+  }
+  if (score.lines !== bestScore.lines) return score.lines < bestScore.lines;
+  return score.widest < bestScore.widest;
+}
+function breakPieces(glued) {
+  return glued.split(" ").filter((piece) => piece !== "");
+}
+function endsOnFunctionWord(piece, functionWords, locale) {
+  const words = piece.split(NO_BREAK_SPACE);
+  const last = words[words.length - 1] ?? "";
+  return functionWords.has(last.toLocaleLowerCase(locale));
+}
+var FIT_TEXT_PARAMETERS = {
+  floor: { kind: "length", default: 24, min: 1, description: "The smallest size, in px." },
+  ceiling: { kind: "length", default: 48, min: 1, description: "The largest size, in px." },
+  step: {
+    kind: "length",
+    default: 1,
+    min: 0,
+    description: "From one size tried to the next, in px. 0 is continuous: `oneLine` solves for the size that makes the line exactly as wide as the area."
+  },
+  start: {
+    kind: "choice",
+    default: "ceiling",
+    choices: ["ceiling", "whole"],
+    description: "The first size tried: the ceiling itself, or the whole pixel at or under it."
+  },
+  floorLast: {
+    kind: "choice",
+    default: "always",
+    choices: ["always", "on-step"],
+    description: "Whether the floor is tried last even when the step misses it, or only if hit."
+  },
+  lineHeight: {
+    kind: "ratio",
+    default: 1.2,
+    min: 0.5,
+    description: "From one line to the next, as a multiple of the size."
+  },
+  lineCap: {
+    kind: "length",
+    default: 0,
+    min: 0,
+    description: "The most lines a fitting size may take; 0 is no cap."
+  },
+  keepWrittenLines: {
+    kind: "choice",
+    default: "no",
+    choices: ["first", "no"],
+    description: "`first`: look for a size that keeps the lines as written before one that wraps them."
+  },
+  widthTolerance: {
+    kind: "length",
+    default: 0.5,
+    min: 0,
+    description: "Px a line may run past the area and still fit, for the rounding of a measure."
+  },
+  measureFrom: {
+    kind: "choice",
+    default: "box",
+    choices: ["box", "capitals"],
+    description: "How tall the text is against the area: its line boxes, or from its first capitals to its last baseline (ADR 0230)."
+  },
+  estimatedAdvance: {
+    kind: "ratio",
+    default: 0.55,
+    min: 0,
+    description: "A character's advance, in em, when nothing can measure the text."
+  },
+  align: {
+    kind: "choice",
+    default: "left",
+    choices: ["left", "center", "right"],
+    description: "Where each line sits across the area."
+  }
+};
+function fitSizes(given = {}) {
+  const values = parameterValues(FIT_TEXT_PARAMETERS, given);
+  const floor = values.floor;
+  const ceiling = Math.max(floor, values.ceiling);
+  const start = values.start === "whole" ? Math.floor(ceiling) : ceiling;
+  if (values.step === 0) return start === floor ? [floor] : [start, floor];
+  const sizes = [];
+  if (values.floorLast === "always") {
+    for (let size = start; size > floor; size -= values.step) sizes.push(size);
+    sizes.push(floor);
+  } else {
+    for (let size = start; size >= floor; size -= values.step) sizes.push(size);
+  }
+  return sizes;
+}
+var LONGEST_LABEL = 40;
+var LABEL_EXCEPTIONS = [
+  { name: "a time", pattern: String.raw`\d{1,2}:\d{2}` },
+  { name: "a URL", pattern: String.raw`\p{L}[\p{L}\d+.-]*://\S*` }
+];
+function separatorAt(line, options) {
+  const separator = options.separator ?? ":";
+  if (separator === "") return void 0;
+  const covered = (options.notLabels ?? LABEL_EXCEPTIONS).flatMap(
+    (exception) => [...line.matchAll(new RegExp(exception.pattern, "gu"))].map((match) => ({
+      start: match.index,
+      end: match.index + match[0].length
+    }))
+  );
+  let at2 = line.indexOf(separator);
+  while (at2 >= 0 && covered.some((span) => span.start <= at2 && at2 < span.end)) {
+    at2 = line.indexOf(separator, at2 + 1);
+  }
+  if (at2 < 0) return void 0;
+  const label = line.slice(0, at2);
+  if (label.includes("\n") || label.trim() === "") return void 0;
+  if ([...label.trim()].length > (options.longestLabel ?? LONGEST_LABEL)) return void 0;
+  return at2;
+}
+function labelOfText(line, options = {}) {
+  const at2 = separatorAt(line, options);
+  if (at2 === void 0) return { label: void 0, text: line };
+  const end = at2 + (options.separator ?? ":").length;
+  return {
+    label: line.slice(0, options.keepSeparator === false ? at2 : end),
+    text: line.slice(end)
+  };
+}
+function labelOf(line, options = {}) {
+  const at2 = separatorAt(flatten2(line), options);
+  if (at2 === void 0) return { label: void 0, text: line };
+  const end = at2 + (options.separator ?? ":").length;
+  return {
+    label: cut(line, 0, options.keepSeparator === false ? at2 : end),
+    text: cut(line, end, Infinity)
+  };
+}
+function cut(value, start, end) {
+  let offset = 0;
+  const within = (inlines) => inlines.flatMap((inline) => {
+    switch (inline.kind) {
+      case "text": {
+        const from = offset;
+        offset += inline.value.length;
+        const kept = inline.value.slice(Math.max(start - from, 0), Math.max(end - from, 0));
+        if (kept === "") return [];
+        const shift3 = Math.max(start - from, 0);
+        const rangeStart = Math.min(inline.range.start + shift3, inline.range.end);
+        return [
+          {
+            ...inline,
+            value: kept,
+            range: {
+              start: rangeStart,
+              end: Math.min(rangeStart + kept.length, inline.range.end)
+            }
+          }
+        ];
+      }
+      case "break": {
+        const from = offset;
+        offset += 1;
+        return start <= from && from < end ? [inline] : [];
+      }
+      default: {
+        const children = within(inline.children);
+        return children.length === 0 ? [] : [{ ...inline, children }];
+      }
+    }
+  });
+  return within(value);
+}
+function flatten2(value) {
+  return value.map((inline) => {
+    switch (inline.kind) {
+      case "text":
+        return inline.value;
+      case "break":
+        return "\n";
+      default:
+        return flatten2(inline.children);
+    }
+  }).join("");
+}
+var LABEL_VALUE_PARAMETERS = {
+  unlabelled: {
+    kind: "choice",
+    default: "value",
+    choices: ["label", "value"],
+    description: "The style a line with no label is drawn in, whole."
+  },
+  labelGap: {
+    kind: "choice",
+    default: "one-space",
+    choices: ["as-written", "one-space"],
+    description: "`as-written`: the label and the value as the line splits them, an empty value left out. `one-space`: both trimmed, the label followed by one space, the value always written, and a line with no label trimmed."
+  },
+  keepTogether: {
+    kind: "choice",
+    default: "no",
+    choices: ["yes", "no"],
+    description: "Whether the kit's no-break rules (`keepTogetherText`: a currency sign and its amount) are applied to each line before it is split."
+  }
+};
+function labelValueRuns(lines2, styles, given = {}, options = {}) {
+  const values = parameterValues(LABEL_VALUE_PARAMETERS, given);
+  const trimmed3 = values.labelGap === "one-space";
+  const glue = options.value ?? ((value) => value);
+  return lines2.flatMap((written, index) => {
+    const line = values.keepTogether === "yes" ? keepTogetherText(written) : written;
+    const { label, text: text4 } = labelOfText(line);
+    const opening = index > 0 ? [lineBreak()] : [];
+    if (label === void 0) {
+      const style2 = values.unlabelled === "label" ? styles.label : styles.value;
+      return [...opening, run(trimmed3 ? line.trim() : line, style2)];
+    }
+    const value = trimmed3 ? text4.replace(/^\s+/, "") : text4;
+    return [
+      ...opening,
+      run(trimmed3 ? `${label.trim()} ` : label, styles.label),
+      ...!trimmed3 && value === "" ? [] : [run(glue(value), styles.value)]
+    ];
+  });
+}
+function sealed(size, seal) {
+  if (seal === void 0) return { size, seal: [] };
+  const band = { w: size.w, h: seal.height };
+  const art = block(
+    band.w,
+    band.h,
+    image({ name: "seal", asset: seal.asset, size: band, fit: "cover" })
+  );
+  return { size: { w: size.w, h: size.h - seal.height }, seal: [at(0, size.h - seal.height, art)] };
+}
+function reportOverflow(report, bottom, limit) {
+  const overflow = bottom - limit;
+  if (overflow > 0) report({ code: "W_TEMPLATE_OVERFLOW", overflow });
+}
+var ORPHAN_LIMITS = { shrink: 0.08, tracking: 0.01 };
+function firstOrphaned(written, laid) {
+  const paragraphs = linesOf2(written).map((line2) => wordsOf(line2).length);
+  const lines2 = linesOf2(laid);
+  let line = 0;
+  for (const [paragraph, count] of paragraphs.entries()) {
+    if (count === 0) {
+      line += 1;
+      continue;
+    }
+    let seen = 0;
+    const taken = [];
+    while (seen < count && line < lines2.length) {
+      const text4 = lines2[line] ?? "";
+      seen += wordsOf(text4).length;
+      taken.push(text4);
+      line += 1;
+    }
+    const last = wordsOf(taken.at(-1) ?? "");
+    if (taken.length > 1 && last.length === 1) {
+      return { paragraph, lines: taken, word: last[0] ?? "" };
+    }
+  }
+  return void 0;
+}
+function rebreak(written, laid) {
+  const orphaned = firstOrphaned(written, laid);
+  if (orphaned === void 0) return void 0;
+  const before = orphaned.lines.slice(0, -1).join(" ");
+  const moved = pieceStarts(before).length - 1;
+  if (moved <= 0) return void 0;
+  return withBreakBefore(written, orphaned.paragraph, moved);
+}
+function pieceStarts(text4) {
+  const starts = [];
+  for (let index = 0; index < text4.length; index += 1) {
+    if (text4[index] === " " || index > 0 && text4[index - 1] !== " ") continue;
+    const end = text4.indexOf(" ", index);
+    const word = text4.slice(index, end < 0 ? void 0 : end);
+    if (starts.length === 0 || !isStandaloneOperator(word)) starts.push(index);
+  }
+  return starts;
+}
+function withBreakBefore(runs, paragraph, piece) {
+  const cut2 = pieceStarts(linesOf2(runs)[paragraph] ?? "")[piece];
+  if (cut2 === void 0) return [...runs];
+  const result = [];
+  let current = 0;
+  let offset = 0;
+  let done = false;
+  for (const run5 of runs) {
+    if (run5.kind === "break") {
+      current += 1;
+      result.push(run5);
+      continue;
+    }
+    const start = offset;
+    if (current === paragraph) offset += textOf(run5).length;
+    if (done || current !== paragraph || cut2 >= offset) {
+      result.push(run5);
+      continue;
+    }
+    if (run5.kind === "formula") {
+      trimLast(result);
+      result.push({ kind: "break" }, run5);
+      done = true;
+      continue;
+    }
+    const at2 = cut2 - start;
+    const head = run5.text.slice(0, at2).replace(/ +$/u, "");
+    if (head !== "") result.push({ ...run5, text: head });
+    else trimLast(result);
+    result.push({ kind: "break" }, { ...run5, text: run5.text.slice(at2) });
+    done = true;
+  }
+  return result;
+}
+function trimLast(runs) {
+  const last = runs.at(-1);
+  if (last?.kind !== "text") return;
+  const text4 = last.text.replace(/ +$/u, "");
+  if (text4 === "") runs.pop();
+  else runs[runs.length - 1] = { ...last, text: text4 };
+}
+var FORMULA_TEXT = "\uFFFC";
+function textOf(run5) {
+  return run5.kind === "formula" ? FORMULA_TEXT : run5.text;
+}
+function linesOf2(runs) {
+  const lines2 = [""];
+  for (const run5 of runs) {
+    if (run5.kind === "break") lines2.push("");
+    else lines2[lines2.length - 1] += textOf(run5);
+  }
+  return lines2;
+}
+function wordsOf(line) {
+  return line.split(/\s+/u).filter((word) => word !== "");
+}
+function lines(text4) {
+  const result = [];
+  let current = [];
+  for (const inline of text4) {
+    if (inline.kind === "break") {
+      result.push(current);
+      current = [];
+      continue;
+    }
+    current.push(inline);
+  }
+  result.push(current);
+  return result.filter((line) => plain(line).trim() !== "");
+}
+function plain(text4) {
+  return text4.map((inline) => {
+    switch (inline.kind) {
+      case "text":
+        return inline.value;
+      case "break":
+        return "\n";
+      default:
+        return plain(inline.children);
+    }
+  }).join("");
+}
+function atLeastOne(runs) {
+  const [first, ...rest] = runs;
+  return first === void 0 ? void 0 : [first, ...rest];
+}
+var TEXT_PARAMETERS = {
+  lineHeight: {
+    kind: "ratio",
+    default: 1.2,
+    min: 0,
+    description: "From one line to the next, as a multiple of the size."
+  },
+  letterSpacing: { kind: "length", default: 0, description: "Space added between letters, in px." },
+  align: {
+    kind: "choice",
+    default: "left",
+    choices: ["left", "center", "right", "justify"],
+    description: "Where each line sits across the box."
+  },
+  valign: {
+    kind: "choice",
+    default: "top",
+    choices: ["top", "middle", "bottom"],
+    description: "Where the lines sit down the box."
+  },
+  overflow: {
+    kind: "choice",
+    default: "clip",
+    choices: ["clip", "shrink", "grow"],
+    description: "What the text does when it does not fit its box."
+  }
+};
+var GROWN_TEXT_PARAMETERS = {
+  ...TEXT_PARAMETERS,
+  minHeight: {
+    kind: "length",
+    default: 0,
+    min: 0,
+    description: "The least height the block takes, in px, however few its lines."
+  }
+};
+function capitals(value) {
+  return value.map(capitalInline);
+}
+function capitalInline(inline) {
+  switch (inline.kind) {
+    case "text":
+      return { ...inline, value: inline.value.toLocaleUpperCase("pt-BR") };
+    case "bold":
+    case "italic":
+    case "mark":
+      return { ...inline, children: capitals(inline.children) };
+    case "break":
+    case "formula":
+      return inline;
+  }
+}
+var TEXT_LEAF_PARAMETERS = {
+  size: {
+    kind: "choice",
+    default: "fixed",
+    choices: ["fixed", "grow", "fit", "hug"],
+    description: "How the box answers its room: the room itself, as tall as its lines, the largest type that fits the room, or as wide as its widest line. One choice: grow and fit are opposite answers to text that does not fit."
+  },
+  growBy: {
+    kind: "choice",
+    default: "height",
+    choices: ["height", "lines"],
+    description: "With `grow`: the measured height written into the text's box, or its lines counted at the line pitch, the text node left with no height of its own."
+  },
+  measureFrom: {
+    kind: "choice",
+    default: "box",
+    choices: ["box", "capitals"],
+    description: "How tall the text counts against its room: its line boxes, or from its first capitals to its last baseline (ADR 0230)."
+  },
+  typeSize: {
+    kind: "length",
+    default: 0,
+    min: 0,
+    description: "The type size, in px: the anchor's and the estimate's. 0 takes the style's size, else 32."
+  },
+  lineHeight: {
+    kind: "ratio",
+    default: 1.2,
+    min: 0,
+    description: "From one line to the next, as a multiple of the size."
+  },
+  letterSpacing: { kind: "length", default: 0, description: "Space added between letters, in px." },
+  align: {
+    kind: "choice",
+    default: "left",
+    choices: ["left", "center", "right", "justify"],
+    description: "Where each line sits across the box."
+  },
+  valign: {
+    kind: "choice",
+    default: "top",
+    choices: ["top", "middle", "bottom"],
+    description: "Where the lines sit down the box."
+  },
+  overflow: {
+    kind: "choice",
+    default: "clip",
+    choices: ["clip", "shrink", "grow"],
+    description: "What the text node does when it does not fit its box, in the exporter's hands."
+  },
+  minHeight: {
+    kind: "length",
+    default: 0,
+    min: 0,
+    description: "With `grow`: the least height the block takes, in px, however few its lines."
+  },
+  fitPolicy: {
+    kind: "choice",
+    default: "fill",
+    choices: ["fill", "oneLine", "balance"],
+    description: "With `fit`: what fits \u2014 the room's width and height, one line, or balanced lines that end on no function word where they can help it."
+  },
+  floor: { kind: "length", default: 24, min: 1, description: "With `fit`: the smallest size." },
+  ceiling: { kind: "length", default: 48, min: 1, description: "With `fit`: the largest size." },
+  step: {
+    kind: "length",
+    default: 1,
+    min: 0,
+    description: "With `fit`: from one size tried to the next, in px; 0 is continuous."
+  },
+  start: {
+    kind: "choice",
+    default: "ceiling",
+    choices: ["ceiling", "whole"],
+    description: "With `fit`: the first size tried, the ceiling or the whole pixel under it."
+  },
+  floorLast: {
+    kind: "choice",
+    default: "always",
+    choices: ["always", "on-step"],
+    description: "With `fit`: whether the floor is tried last even when the step misses it."
+  },
+  lineCap: {
+    kind: "length",
+    default: 0,
+    min: 0,
+    description: "With `fit`: the most lines a fitting size may take; 0 is no cap."
+  },
+  keepWrittenLines: {
+    kind: "choice",
+    default: "no",
+    choices: ["first", "no"],
+    description: "With `fit`: `first` looks for a size that keeps the lines as written first."
+  },
+  widthTolerance: {
+    kind: "length",
+    default: 0.5,
+    min: 0,
+    description: "With `fit`: px a line may run past the room and still fit."
+  },
+  estimatedAdvance: {
+    kind: "ratio",
+    default: 0.55,
+    min: 0,
+    description: "A character's advance, in em, when nothing can measure the text; with `grow` by lines, 0 counts only the lines the runs write."
+  },
+  slack: {
+    kind: "length",
+    default: 1,
+    min: 0,
+    description: "With `hug`: px the text's box is wider than its widest line."
+  },
+  capitals: {
+    kind: "choice",
+    default: "no",
+    choices: ["no", "yes"],
+    description: "Preparation, second: the words in capitals, as Portuguese sets them."
+  },
+  keepTogether: {
+    kind: "choice",
+    default: "no",
+    choices: ["no", "yes"],
+    description: "Preparation, first: no-break spaces where the rules say two words stay on one line."
+  },
+  rebreak: {
+    kind: "choice",
+    default: "no",
+    choices: ["no", "yes"],
+    description: "Preparation, last: once measured, a word moved down so no line ends a paragraph alone (`fixed` and `grow` only)."
+  },
+  collapse: {
+    kind: "choice",
+    default: "never",
+    choices: ["never", "when-empty"],
+    description: "In an area: whether a leaf the brief left empty takes no room and no gap (ADR 0232)."
+  }
+};
+function textLeafIn(room, options) {
+  const values = parameterValues(TEXT_LEAF_PARAMETERS, options.given ?? {});
+  const size = values.typeSize > 0 ? values.typeSize : options.style?.size ?? DEFAULT_TYPE_SIZE;
+  const value = preparedValue(options, values);
+  if (values.size === "fit")
+    return measuredFrom(fitted(value, room, options, values), room, values);
+  const runs = preparedRuns(value, options, size);
+  const mode = values.size === "fixed" ? fixed : values.size === "hug" ? hugged : values.growBy === "height" ? grownByHeight : grownByLines;
+  const laid = (each) => mode(each, room, size, values, options);
+  const first = laid(runs);
+  return measuredFrom(rebroken(first, runs, values, options, laid), room, values);
+}
+var DEFAULT_TYPE_SIZE = 32;
+function preparedValue(options, values) {
+  let value = options.value ?? [];
+  if (values.keepTogether === "yes")
+    value = keepTogether(value, options.keepTogetherRules ?? KEEP_TOGETHER_RULES);
+  if (values.capitals === "yes") value = capitals(value);
+  return value;
+}
+function preparedRuns(value, options, size) {
+  if (options.runs !== void 0) return atLeastOne(options.runs);
+  if (options.labelValue !== void 0) {
+    const { styles, given, value: glue } = options.labelValue;
+    return atLeastOne(
+      labelValueRuns(
+        lines(value).map((line) => plain(line)),
+        styles,
+        given,
+        glue === void 0 ? {} : { value: glue }
+      )
+    );
+  }
+  const style2 = options.style;
+  if (style2 === void 0) return void 0;
+  return atLeastOne(
+    runsOf(
+      value,
+      { font: style2.font, size, weight: style2.weight, color: style2.color },
+      style2.paragraphSpacing === void 0 ? style2.highlights?.options : { ...style2.highlights?.options, paragraphSpacing: style2.paragraphSpacing }
+    )
+  );
+}
+function rebroken(first, runs, values, options, laid) {
+  if (values.rebreak === "no" || values.size === "hug" || runs === void 0) return first;
+  if (first.draft.kind !== "text" || options.measure === void 0) return first;
+  const draft = first.draft;
+  const measured = options.measure({ ...draft, box: { w: draft.box.w } });
+  const moved = measured === void 0 ? void 0 : rebreak(runs, measured.runs);
+  const again = moved === void 0 ? void 0 : atLeastOne(moved);
+  return again === void 0 ? first : laid(again);
+}
+function measuredFrom(laid, room, values) {
+  if (values.measureFrom === "box" || values.size === "fit" || laid.anchor === void 0)
+    return laid;
+  const extent = laid.anchor.baseline - laid.anchor.capTop;
+  return {
+    ...laid,
+    overflow: Number.isFinite(room.height) ? Math.max(0, extent - room.height) : 0
+  };
+}
+function nothing(width, height) {
+  return { ...block(width, height, group({ children: [] })), overflow: 0 };
+}
+function nodeValues(values) {
+  return {
+    lineHeight: values.lineHeight,
+    letterSpacing: values.letterSpacing,
+    align: values.align,
+    valign: values.valign,
+    overflow: values.overflow
+  };
+}
+function fixed(runs, room, size, values, options) {
+  const bounded2 = Number.isFinite(room.height);
+  if (runs === void 0) return nothing(room.width, bounded2 ? room.height : 0);
+  const draft = text({
+    ...options.text,
+    ...named(options),
+    runs,
+    box: bounded2 ? { w: room.width, h: room.height } : { w: room.width },
+    ...nodeValues(values)
+  });
+  const probe = draft.box.h === void 0 ? draft : { ...draft, box: { w: draft.box.w } };
+  const measured = options.measure?.(probe);
+  const lines2 = measured?.lines ?? linesWritten(runs);
+  const tall = measured?.height ?? lines2 * values.lineHeight * size;
+  const height = bounded2 ? room.height : tall;
+  return {
+    ...block(room.width, height, draft),
+    anchor: anchorIn(height, lines2, size, values, options.metrics),
+    overflow: bounded2 ? Math.max(0, tall - room.height) : 0
+  };
+}
+function grownByHeight(runs, room, size, values, options) {
+  const width = room.width;
+  if (runs === void 0) return nothing(width, values.minHeight);
+  const node2 = (box, overflow = values.overflow) => text({ ...options.text, ...named(options), runs, box, ...nodeValues(values), overflow });
+  const measured = options.measure?.(node2({ w: width }));
+  const height = measured === void 0 ? values.minHeight : Math.max(values.minHeight, measured.height);
+  const draft = measured === void 0 ? node2({ w: width, h: height }, "shrink") : node2({ w: width, h: height });
+  const lines2 = measured?.lines ?? linesWritten(runs);
+  return {
+    ...block(width, height, draft),
+    anchor: anchorIn(height, lines2, size, values, options.metrics),
+    overflow: Number.isFinite(room.height) ? Math.max(0, height - room.height) : 0
+  };
+}
+function grownByLines(runs, room, size, values, options) {
+  const width = Number.isFinite(room.width) ? room.width : 0;
+  if (runs === void 0) return nothing(width, values.minHeight);
+  const node2 = text({
+    ...options.text,
+    ...named(options),
+    runs,
+    ...Number.isFinite(room.width) ? { box: { w: room.width } } : {},
+    align: values.align,
+    lineHeight: values.lineHeight,
+    letterSpacing: values.letterSpacing,
+    valign: values.valign,
+    overflow: values.overflow
+  });
+  const lines2 = options.lines ?? options.measure?.(node2)?.lines ?? estimatedLines(runs, room.width, size, values.estimatedAdvance);
+  const pitch = size * values.lineHeight;
+  const metrics = options.metrics ?? DEFAULT_METRICS;
+  const capTop = capOffset(size, values.lineHeight, metrics);
+  const height = Math.max(values.minHeight, lines2 * pitch);
+  return {
+    ...block(width, height, node2),
+    anchor: {
+      capTop,
+      baseline: capTop + (lines2 - 1) * pitch + size * metrics.capHeight,
+      firstBaseline: capTop + size * metrics.capHeight
+    },
+    overflow: Number.isFinite(room.height) ? Math.max(0, height - room.height) : 0
+  };
+}
+function hugged(runs, room, size, values, options) {
+  if (runs === void 0) return nothing(0, 0);
+  const probe = (box) => text({
+    ...named(options),
+    runs,
+    box,
+    lineHeight: values.lineHeight,
+    valign: values.valign,
+    overflow: values.overflow,
+    ...options.text
+  });
+  const maxWidth = room.width;
+  const fit = hugWidth((w) => options.measure?.(probe(w === void 0 ? {} : { w })), maxWidth);
+  const width = fit?.width ?? Math.min(maxWidth, Math.ceil(estimatedWidth(runs, size, values.estimatedAdvance)));
+  const drawn = grownByLines(
+    fit?.wrappedRuns ?? runs,
+    { width: width + values.slack, height: room.height },
+    size,
+    { ...values, estimatedAdvance: 0 },
+    { ...options, lines: fit?.lines ?? linesWritten(runs) }
+  );
+  return { ...drawn, width };
+}
+function hugWidth(measure, widest) {
+  const natural = measure();
+  if (natural === void 0) return void 0;
+  if (natural.width <= widest) return { width: Math.ceil(natural.width), lines: natural.lines };
+  const laid = measure(widest);
+  if (laid === void 0) return { width: widest, lines: natural.lines };
+  const wrappedRuns = atLeastOne(laid.runs);
+  return {
+    width: Math.min(widest, Math.ceil(laid.width)),
+    lines: laid.lines,
+    ...wrappedRuns === void 0 ? {} : { wrappedRuns }
+  };
+}
+function fitted(words, room, options, values) {
+  const measure = options.measure ?? (() => void 0);
+  const style2 = options.style ?? {
+    font: { family: "sans-serif", source: "system" },
+    weight: 400,
+    color: "#000000"
+  };
+  const at2 = (size2) => ({ ...style2, size: size2 });
+  const { runs: _runs, labelValue: _labelValue, measure: _measure, ...rest } = options;
+  const leafAt = (size2, given) => (area2) => textLeafIn(area2, {
+    ...rest,
+    ...given.size === "fixed" || options.measure === void 0 ? {} : { measure: options.measure },
+    value: words,
+    style: at2(size2),
+    given: {
+      ...values,
+      ...given,
+      capitals: "no",
+      keepTogether: "no",
+      rebreak: "no",
+      typeSize: 0
+    }
+  });
+  if (values.fitPolicy === "balance") return balanced(words, room, at2, values, options);
+  const written = lines(words).map((line) => plain(line));
+  const layout = (size2) => {
+    const probe = leafAt(size2, { size: "fixed" })({ width: room.width, height: 0 }).draft;
+    const measured = probe.kind === "text" ? measure({ ...probe, box: { w: room.width } }) : void 0;
+    if (measured !== void 0) return measured;
+    const widest = Math.max(0, ...written.map((line) => [...line].length));
+    return { lines: written.length, width: widest * values.estimatedAdvance * size2 };
+  };
+  const metrics = options.metrics ?? DEFAULT_METRICS;
+  const height = (size2, lines2) => values.measureFrom === "capitals" ? (lines2 - 1) * size2 * values.lineHeight + size2 * metrics.capHeight : lines2 * size2 * values.lineHeight;
+  let size;
+  let overflow = 0;
+  if (values.fitPolicy === "oneLine") {
+    size = oneLineSize(words, room, at2, values, measure, layout);
+  } else {
+    const sizes = fitSizes(values);
+    const fits = (each, keepLines) => {
+      const laid = layout(each);
+      return laid.width <= room.width + values.widthTolerance && height(each, laid.lines) <= room.height && (!keepLines || laid.lines <= Math.max(1, written.length)) && (values.lineCap === 0 || laid.lines <= values.lineCap);
+    };
+    const chosen2 = (values.keepWrittenLines === "first" ? sizes.find((each) => fits(each, true)) : void 0) ?? sizes.find((each) => fits(each, false));
+    size = chosen2 ?? values.floor;
+    if (chosen2 === void 0) {
+      const bottom = height(size, layout(size).lines);
+      overflow = Math.max(0, bottom - room.height);
+      if (options.report !== void 0) reportOverflow(options.report, bottom, room.height);
+    }
+  }
+  const drawn = leafAt(size, { size: "grow", growBy: "height", minHeight: 0 })({
+    width: room.width,
+    height: Infinity
+  });
+  return { ...drawn, overflow, fit: { size, lines: layout(size).lines, overflow } };
+}
+function oneLineSize(words, room, at2, values, measure, layout) {
+  const ceiling = Math.max(values.floor, values.ceiling);
+  if (values.step === 0) {
+    const natural = naturalWidthOf(words, at2(ceiling), measure);
+    if (natural === void 0 || natural <= room.width) return ceiling;
+    return Math.max(values.floor, ceiling * room.width / natural);
+  }
+  const sizes = fitSizes(values);
+  return sizes.find((size) => layout(size).lines === 1) ?? sizes[sizes.length - 1] ?? values.floor;
+}
+function naturalWidthOf(value, style2, measure) {
+  const runs = preparedRuns(value, { style: style2 }, style2.size);
+  if (runs === void 0) return 0;
+  const measured = measure(text({ runs, box: {} }));
+  return measured === void 0 ? void 0 : Math.ceil(measured.width);
+}
+function balanced(words, room, at2, values, options) {
+  const measure = options.measure ?? (() => void 0);
+  const pieces = [];
+  const forced = /* @__PURE__ */ new Set();
+  for (const line of lines(words)) {
+    const split = breakPieces(plain(line));
+    if (pieces.length > 0 && split.length > 0) forced.add(pieces.length);
+    pieces.push(...split);
+  }
+  const reference = Math.max(values.floor, values.ceiling);
+  const style2 = at2(reference);
+  const runStyle = { font: style2.font, size: reference, weight: style2.weight, color: style2.color };
+  const setting = balance({
+    pieces,
+    forced,
+    widthOf: (from, to) => measure(text({ runs: [run(pieces.slice(from, to).join(" "), runStyle)], box: {} }))?.width,
+    reference,
+    box: { w: room.width, h: room.height },
+    lineHeight: values.lineHeight,
+    sizes: { floor: values.floor, ceiling: reference, step: values.step === 0 ? 1 : values.step },
+    functionWords: options.balance?.functionWords ?? /* @__PURE__ */ new Set(),
+    ...options.balance?.locale === void 0 ? {} : { locale: options.balance.locale }
+  });
+  const size = setting?.size ?? values.floor;
+  const starts = setting?.starts ?? [0];
+  const drawnStyle = { ...runStyle, size };
+  const runs = [];
+  for (const [index, start] of starts.entries()) {
+    if (index > 0) runs.push(lineBreak());
+    runs.push(run(pieces.slice(start, starts[index + 1] ?? pieces.length).join(" "), drawnStyle));
+  }
+  const [first = run("", drawnStyle), ...others] = runs;
+  const overflow = setting === void 0 || !Number.isFinite(setting.overflow) ? 0 : setting.overflow;
+  if (options.report !== void 0 && overflow > 0)
+    options.report({ code: "W_TEMPLATE_OVERFLOW", overflow });
+  const height = starts.length * values.lineHeight * size;
+  const draft = text({
+    ...options.text,
+    ...named(options),
+    runs: [first, ...others],
+    box: { w: room.width },
+    ...nodeValues(values)
+  });
+  return {
+    ...block(room.width, height, draft),
+    anchor: anchorIn(height, starts.length, size, values, options.metrics),
+    overflow,
+    fit: { size, lines: starts.length, overflow }
+  };
+}
+function named(options) {
+  return options.name === void 0 ? {} : { name: options.name };
+}
+function linesWritten(runs) {
+  return runs.filter((each) => each.kind === "break").length + 1;
+}
+function anchorIn(boxHeight, lines2, size, values, metrics = DEFAULT_METRICS) {
+  const pitch = size * values.lineHeight;
+  const room = boxHeight - lines2 * pitch;
+  const top = values.valign === "middle" ? room / 2 : values.valign === "bottom" ? room : 0;
+  const capTop = top + capOffset(size, values.lineHeight, metrics);
+  return {
+    capTop,
+    baseline: capTop + (lines2 - 1) * pitch + size * metrics.capHeight,
+    firstBaseline: capTop + size * metrics.capHeight
+  };
+}
+function estimatedLines(runs, width, size, advance) {
+  const written = charactersPerLine(runs);
+  if (advance <= 0 || !Number.isFinite(width)) return written.length;
+  const perLine = Math.max(1, Math.floor(width / (size * advance)));
+  return written.reduce((sum, characters) => sum + Math.max(1, Math.ceil(characters / perLine)), 0);
+}
+function estimatedWidth(runs, size, advance) {
+  return Math.max(...charactersPerLine(runs)) * advance * size;
+}
+function charactersPerLine(runs) {
+  const written = [0];
+  for (const each of runs) {
+    if (each.kind === "break") written.push(0);
+    else if (each.kind === "text") written[written.length - 1] += [...each.text].length;
+  }
+  return written;
+}
 var DEFAULT_METRICS = { ascent: 0.75, descent: 0.25, capHeight: 0.709 };
 function capOffset(size, lineHeight, metrics = DEFAULT_METRICS) {
   const excess = (lineHeight - (metrics.ascent + metrics.descent)) / 2;
@@ -22527,31 +23633,34 @@ var CAP_TEXT_PARAMETERS = {
     default: "left",
     choices: ["left", "center", "right"],
     description: "Where each line sits across the block."
+  },
+  estimatedAdvance: {
+    kind: "ratio",
+    default: 0,
+    min: 0,
+    description: "A character's advance, in em, when nothing can measure the text; 0 counts only the lines the runs write."
   }
 };
-function capText(runs, area, given = {}, options = {}) {
-  const values = parameterValues(CAP_TEXT_PARAMETERS, given);
-  const metrics = options.metrics ?? DEFAULT_METRICS;
-  const box = Number.isFinite(area.width) ? { box: { w: area.width } } : {};
-  const node2 = text({
-    ...options.text,
-    ...options.name === void 0 ? {} : { name: options.name },
+function capText(runs, area2, given = {}, options = {}) {
+  const { size, ...values } = parameterValues(CAP_TEXT_PARAMETERS, given);
+  const { valign, overflow } = options.text ?? {};
+  const { width, height, draft, anchor: anchor2 } = textLeafIn(area2, {
     runs,
-    ...box,
-    align: values.align,
-    lineHeight: values.lineHeight,
-    letterSpacing: values.letterSpacing
+    given: {
+      size: "grow",
+      growBy: "lines",
+      typeSize: size,
+      ...values,
+      ...valign === void 0 ? {} : { valign },
+      ...overflow === void 0 ? {} : { overflow }
+    },
+    ...options.name === void 0 ? {} : { name: options.name },
+    ...options.metrics === void 0 ? {} : { metrics: options.metrics },
+    ...options.lines === void 0 ? {} : { lines: options.lines },
+    ...options.measure === void 0 ? {} : { measure: options.measure },
+    ...options.text === void 0 ? {} : { text: options.text }
   });
-  const lines2 = options.lines ?? options.measure?.(node2)?.lines ?? linesWritten(runs);
-  const pitch = values.size * values.lineHeight;
-  const capTop = capOffset(values.size, values.lineHeight, metrics);
-  return {
-    ...block(Number.isFinite(area.width) ? area.width : 0, lines2 * pitch, node2),
-    anchor: { capTop, baseline: capTop + (lines2 - 1) * pitch + values.size * metrics.capHeight }
-  };
-}
-function linesWritten(runs) {
-  return runs.filter((each) => each.kind === "break").length + 1;
+  return anchor2 === void 0 ? { width, height, draft } : { width, height, draft, anchor: anchor2 };
 }
 function plainRuns(words, style2) {
   const [first = "", ...others] = words.split("\n");
@@ -22581,53 +23690,36 @@ function merge2(base2, over) {
 }
 function markStyle(spec, key, value) {
   const family = spec.marks?.[key];
-  const named = family?.values[value];
-  if (family === void 0 || named === void 0) return void 0;
+  const named2 = family?.values[value];
+  if (family === void 0 || named2 === void 0) return void 0;
   switch (family.like) {
     case "bold":
-      return { weight: HIGHLIGHT_WEIGHT, ...spec.bold, ...named };
+      return { weight: HIGHLIGHT_WEIGHT, ...spec.bold, ...named2 };
     case "italic":
-      return { ...spec.italic, ...named, style: "italic" };
+      return { ...spec.italic, ...named2, style: "italic" };
     default:
-      return named;
+      return named2;
   }
 }
-function highlights(spec) {
+function highlights(spec, unknown2) {
   return {
     spec,
     options: {
       bold: { weight: HIGHLIGHT_WEIGHT, ...spec.bold },
       italic: spec.italic ?? {},
-      mark: (key, value) => markStyle(spec, key, value)
+      mark: (key, value) => {
+        const style2 = markStyle(spec, key, value);
+        if (style2 === void 0 && unknown2 !== void 0 && namesColors(spec.marks?.[key])) {
+          unknown2(key, value);
+        }
+        return style2;
+      }
     },
-    with: (override) => highlights(merge2(spec, override))
+    with: (override) => highlights(merge2(spec, override), unknown2)
   };
 }
-function lines(text5) {
-  const result = [];
-  let current = [];
-  for (const inline of text5) {
-    if (inline.kind === "break") {
-      result.push(current);
-      current = [];
-      continue;
-    }
-    current.push(inline);
-  }
-  result.push(current);
-  return result.filter((line) => plain(line).trim() !== "");
-}
-function plain(text5) {
-  return text5.map((inline) => {
-    switch (inline.kind) {
-      case "text":
-        return inline.value;
-      case "break":
-        return "\n";
-      default:
-        return plain(inline.children);
-    }
-  }).join("");
+function namesColors(family) {
+  return family !== void 0 && Object.values(family.values).some((style2) => style2.color !== void 0);
 }
 function richTextOf(context, name) {
   const value = context.slots[name]?.value;
@@ -22749,179 +23841,6 @@ function arrowShape(size, paint, given = {}, options = {}) {
     })
   );
 }
-var NO_BREAK_SPACE = "\xA0";
-var NUMBER = String.raw`\d[\d.,]*`;
-var UNITS = [
-  "s",
-  "ms",
-  "min",
-  "h",
-  "m",
-  "km",
-  "cm",
-  "mm",
-  "kg",
-  "g",
-  "mg",
-  "N",
-  "kN",
-  "J",
-  "kJ",
-  "W",
-  "kW",
-  "kWh",
-  "V",
-  "mV",
-  "A",
-  "mA",
-  "Hz",
-  "kHz",
-  "MHz",
-  "Pa",
-  "kPa",
-  "MPa",
-  "K",
-  "\xB0C",
-  "L",
-  "mL",
-  "rad",
-  "mol",
-  "\u03A9"
-];
-var KEEP_TOGETHER_RULES = [
-  { name: "currency sign + amount", before: String.raw`(?:R\$|US\$|€)`, after: String.raw`\d` },
-  {
-    name: "amount + scale word",
-    before: NUMBER,
-    after: String.raw`(?:mil|milhão|milhões|bi|bilhão|bilhões)(?!\p{L})`
-  },
-  { name: "number + percent", before: NUMBER, after: "%" },
-  {
-    name: "number + unit",
-    before: String.raw`[\d⁰¹²³⁴⁵⁶⁷⁸⁹]`,
-    after: String.raw`(?:${UNITS.join("|")})(?!\p{L})`
-  }
-];
-function keepTogetherText(text5, rules = KEEP_TOGETHER_RULES) {
-  return rules.reduce(
-    (glued, rule2) => glued.replace(
-      new RegExp(`(?<=${rule2.before})( +)(?=${rule2.after})`, "gu"),
-      (spaces) => NO_BREAK_SPACE.repeat(spaces.length)
-    ),
-    text5
-  );
-}
-function keepTogether(value, rules = KEEP_TOGETHER_RULES) {
-  const glued = keepTogetherText(flatten(value), rules);
-  let offset = 0;
-  const rewrite = (inlines) => inlines.map((inline) => {
-    switch (inline.kind) {
-      case "text": {
-        const start = offset;
-        offset += inline.value.length;
-        return { ...inline, value: glued.slice(start, offset) };
-      }
-      case "break":
-        offset += 1;
-        return inline;
-      default:
-        return { ...inline, children: rewrite(inline.children) };
-    }
-  });
-  return rewrite(value);
-}
-function flatten(value) {
-  return value.map((inline) => {
-    switch (inline.kind) {
-      case "text":
-        return inline.value;
-      case "break":
-        return "\n";
-      default:
-        return flatten(inline.children);
-    }
-  }).join("");
-}
-var LONGEST_LABEL = 40;
-var LABEL_EXCEPTIONS = [
-  { name: "a time", pattern: String.raw`\d{1,2}:\d{2}` },
-  { name: "a URL", pattern: String.raw`\p{L}[\p{L}\d+.-]*://\S*` }
-];
-function separatorAt(line, options) {
-  const separator = options.separator ?? ":";
-  if (separator === "") return void 0;
-  const covered = (options.notLabels ?? LABEL_EXCEPTIONS).flatMap(
-    (exception) => [...line.matchAll(new RegExp(exception.pattern, "gu"))].map((match) => ({
-      start: match.index,
-      end: match.index + match[0].length
-    }))
-  );
-  let at2 = line.indexOf(separator);
-  while (at2 >= 0 && covered.some((span) => span.start <= at2 && at2 < span.end)) {
-    at2 = line.indexOf(separator, at2 + 1);
-  }
-  if (at2 < 0) return void 0;
-  const label = line.slice(0, at2);
-  if (label.includes("\n") || label.trim() === "") return void 0;
-  if ([...label.trim()].length > (options.longestLabel ?? LONGEST_LABEL)) return void 0;
-  return at2;
-}
-function labelOf(line, options = {}) {
-  const at2 = separatorAt(flatten2(line), options);
-  if (at2 === void 0) return { label: void 0, text: line };
-  const end = at2 + (options.separator ?? ":").length;
-  return {
-    label: cut(line, 0, options.keepSeparator === false ? at2 : end),
-    text: cut(line, end, Infinity)
-  };
-}
-function cut(value, start, end) {
-  let offset = 0;
-  const within = (inlines) => inlines.flatMap((inline) => {
-    switch (inline.kind) {
-      case "text": {
-        const from = offset;
-        offset += inline.value.length;
-        const kept = inline.value.slice(Math.max(start - from, 0), Math.max(end - from, 0));
-        if (kept === "") return [];
-        const shift3 = Math.max(start - from, 0);
-        const rangeStart = Math.min(inline.range.start + shift3, inline.range.end);
-        return [
-          {
-            ...inline,
-            value: kept,
-            range: {
-              start: rangeStart,
-              end: Math.min(rangeStart + kept.length, inline.range.end)
-            }
-          }
-        ];
-      }
-      case "break": {
-        const from = offset;
-        offset += 1;
-        return start <= from && from < end ? [inline] : [];
-      }
-      default: {
-        const children = within(inline.children);
-        return children.length === 0 ? [] : [{ ...inline, children }];
-      }
-    }
-  });
-  return within(value);
-}
-function flatten2(value) {
-  return value.map((inline) => {
-    switch (inline.kind) {
-      case "text":
-        return inline.value;
-      case "break":
-        return "\n";
-      default:
-        return flatten2(inline.children);
-    }
-  }).join("");
-}
 function mark(shape2, height, fill, name) {
   const drawn = markIn(shape2, { width: Infinity, height }, fill, {}, { name });
   return { width: drawn.width, height: drawn.height, draft: drawn.draft };
@@ -22934,9 +23853,9 @@ var MARK_PARAMETERS = {
     description: "The mark's height, in px; absent, the area's height when it has one."
   }
 };
-function markIn(shape2, area, fill, given = {}, options = {}) {
+function markIn(shape2, area2, fill, given = {}, options = {}) {
   const values = parameterValues(MARK_PARAMETERS, given);
-  const height = given.height !== void 0 || !Number.isFinite(area.height) ? values.height : area.height;
+  const height = given.height !== void 0 || !Number.isFinite(area2.height) ? values.height : area2.height;
   const scale = height / shape2.box.h;
   const width = shape2.box.w * scale;
   return {
@@ -22951,128 +23870,9 @@ function markIn(shape2, area, fill, given = {}, options = {}) {
         transform: { scaleX: scale, scaleY: scale }
       })
     ),
-    overflow: Number.isFinite(area.width) ? Math.max(0, width - area.width) : 0
+    overflow: Number.isFinite(area2.width) ? Math.max(0, width - area2.width) : 0
   };
 }
-function atLeastOne(runs) {
-  const [first, ...rest] = runs;
-  return first === void 0 ? void 0 : [first, ...rest];
-}
-var TEXT_PARAMETERS = {
-  lineHeight: {
-    kind: "ratio",
-    default: 1.2,
-    min: 0,
-    description: "From one line to the next, as a multiple of the size."
-  },
-  letterSpacing: { kind: "length", default: 0, description: "Space added between letters, in px." },
-  align: {
-    kind: "choice",
-    default: "left",
-    choices: ["left", "center", "right", "justify"],
-    description: "Where each line sits across the box."
-  },
-  valign: {
-    kind: "choice",
-    default: "top",
-    choices: ["top", "middle", "bottom"],
-    description: "Where the lines sit down the box."
-  },
-  overflow: {
-    kind: "choice",
-    default: "clip",
-    choices: ["clip", "shrink", "grow"],
-    description: "What the text does when it does not fit its box."
-  }
-};
-var GROWN_TEXT_PARAMETERS = {
-  ...TEXT_PARAMETERS,
-  minHeight: {
-    kind: "length",
-    default: 0,
-    min: 0,
-    description: "The least height the block takes, in px, however few its lines."
-  }
-};
-function sealed(size, seal) {
-  if (seal === void 0) return { size, seal: [] };
-  const band = { w: size.w, h: seal.height };
-  const art = block(
-    band.w,
-    band.h,
-    image({ name: "seal", asset: seal.asset, size: band, fit: "cover" })
-  );
-  return { size: { w: size.w, h: size.h - seal.height }, seal: [at(0, size.h - seal.height, art)] };
-}
-function reportOverflow(report, bottom, limit) {
-  const overflow = bottom - limit;
-  if (overflow > 0) report({ code: "W_TEMPLATE_OVERFLOW", overflow });
-}
-var FIT_TEXT_PARAMETERS = {
-  floor: { kind: "length", default: 24, min: 1, description: "The smallest size, in px." },
-  ceiling: { kind: "length", default: 48, min: 1, description: "The largest size, in px." },
-  step: {
-    kind: "length",
-    default: 1,
-    min: 0,
-    description: "From one size tried to the next, in px. 0 is continuous: `oneLine` solves for the size that makes the line exactly as wide as the area."
-  },
-  start: {
-    kind: "choice",
-    default: "ceiling",
-    choices: ["ceiling", "whole"],
-    description: "The first size tried: the ceiling itself, or the whole pixel at or under it."
-  },
-  floorLast: {
-    kind: "choice",
-    default: "always",
-    choices: ["always", "on-step"],
-    description: "Whether the floor is tried last even when the step misses it, or only if hit."
-  },
-  lineHeight: {
-    kind: "ratio",
-    default: 1.2,
-    min: 0.5,
-    description: "From one line to the next, as a multiple of the size."
-  },
-  lineCap: {
-    kind: "length",
-    default: 0,
-    min: 0,
-    description: "The most lines a fitting size may take; 0 is no cap."
-  },
-  keepWrittenLines: {
-    kind: "choice",
-    default: "no",
-    choices: ["first", "no"],
-    description: "`first`: look for a size that keeps the lines as written before one that wraps them."
-  },
-  widthTolerance: {
-    kind: "length",
-    default: 0.5,
-    min: 0,
-    description: "Px a line may run past the area and still fit, for the rounding of a measure."
-  },
-  measureFrom: {
-    kind: "choice",
-    default: "box",
-    choices: ["box", "capitals"],
-    description: "How tall the text is against the area: its line boxes, or from its first capitals to its last baseline (ADR 0230)."
-  },
-  estimatedAdvance: {
-    kind: "ratio",
-    default: 0.55,
-    min: 0,
-    description: "A character's advance, in em, when nothing can measure the text."
-  },
-  align: {
-    kind: "choice",
-    default: "left",
-    choices: ["left", "center", "right"],
-    description: "Where each line sits across the area."
-  }
-};
-var ORPHAN_LIMITS = { shrink: 0.08, tracking: 0.01 };
 var FITTED_COLUMN_PARAMETERS = {
   floor: FIT_TEXT_PARAMETERS.floor,
   ceiling: FIT_TEXT_PARAMETERS.ceiling,
@@ -23124,6 +23924,33 @@ var PICTURE_SHAPE_PARAMETERS = {
     description: "How the file fills the picture: `auto` covers it when the picture took the file\u2019s own shape and fits it whole otherwise."
   }
 };
+var PICTURE_BLEND_MODES = [
+  "normal",
+  "multiply",
+  "screen",
+  "overlay",
+  "darken",
+  "lighten",
+  "color-dodge",
+  "color-burn",
+  "soft-light",
+  "hard-light",
+  "difference",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity"
+];
+var BARE_PICTURE_PARAMETERS = {
+  ...PICTURE_SHAPE_PARAMETERS,
+  blend: {
+    kind: "choice",
+    default: "normal",
+    choices: PICTURE_BLEND_MODES,
+    description: "How the picture\u2019s colours mix with what lies under it: `multiply` darkens the page by a paper texture laid over it, `normal` covers it."
+  }
+};
 var FRAMED_PICTURE_PARAMETERS = {
   ...PICTURE_SHAPE_PARAMETERS,
   border: {
@@ -23160,7 +23987,7 @@ var FRAMED_PICTURE_PARAMETERS = {
 };
 var NO_FILL = solid({ r: 0, g: 0, b: 0, a: 0 });
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.4/node_modules/@rafaelsilvalor/tyto-house-style/dist/chunk-KTMH3XT2.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.8/node_modules/@rafaelsilvalor/tyto-house-style/dist/chunk-KTMH3XT2.js
 var PLACEHOLDER_LOGO = {
   box: { w: 186.09, h: 376.79 },
   d: (
@@ -23193,7 +24020,7 @@ function drawLogo(kit, height, inks) {
   return drawBrandMark(kit.logo ?? PLACEHOLDER_LOGO, height, inks, "logo");
 }
 
-// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.4/node_modules/@rafaelsilvalor/tyto-house-style/dist/index.js
+// node_modules/.pnpm/@rafaelsilvalor+tyto-house-style@0.9.8/node_modules/@rafaelsilvalor/tyto-house-style/dist/index.js
 var TITLE_INK = "#7c7c7c";
 var ROW_INK = "#393939";
 var FACE = systemFont("CircularXX");
@@ -23458,7 +24285,7 @@ function news(context, ink, marks, lift) {
   const area = { width: NEWS.width, height: Infinity };
   const probe = capText(drawn, area, type, { name: "noticias" }).draft;
   const measured = probe.kind === "text" ? context.measure(probe)?.lines : void 0;
-  const lines2 = Math.max(1, measured ?? estimatedLines(written));
+  const lines2 = Math.max(1, measured ?? estimatedLines2(written));
   const list = capText(drawn, area, type, { name: "noticias", lines: lines2 });
   const anchor2 = anchorOf(list);
   const height = anchor2.baseline - anchor2.capTop;
@@ -23466,7 +24293,7 @@ function news(context, ink, marks, lift) {
   reportOverflow(context.report, capTop + height, NEWS.bottom - lift);
   return at(NEWS.x, capTop - anchor2.capTop, list);
 }
-function estimatedLines(written) {
+function estimatedLines2(written) {
   const perLine = Math.max(1, Math.floor(NEWS.width / (NEWS.size * ESTIMATED_ADVANCE)));
   return written.reduce(
     (sum, line) => sum + Math.max(1, Math.ceil([...plain(line)].length / perLine)),
